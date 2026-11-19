@@ -1,0 +1,50 @@
+
+.section-fonctionnement {
+  padding: 90px 7%;
+  background: #f5f6ff;
+}
+
+.fonctionnement-entete {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+.fonctionnement-entete > span {
+  color: #7665d8;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.fonctionnement-entete h2 {
+  font-size: clamp(26px, 4vw, 38px);
+  margin: 14px 0;
+  color: #19192b;
+}
+
+.fonctionnement-entete p {
+  color: #77778a;
+  font-size: 15px;
+}
+
+.fonctionnement-cartes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+@media (max-width: 850px) {
+  .fonctionnement-cartes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .section-fonctionnement {
+    padding: 65px 5%;
+  }
+
+  .fonctionnement-cartes {
+    grid-template-columns: 1fr;
+  }
+}

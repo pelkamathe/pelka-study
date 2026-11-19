@@ -1,0 +1,208 @@
+import { useState, useEffect } from 'react'
+import {
+  FileText,
+  UploadCloud,
+  Music2,
+  X,
+  Download,
+  LoaderCircle,
+} from 'lucide-react'
+
+import './ImportationPDF.css'
+import Header from '../Header/Header'
+
+function ImportationPDF() {
+  const [fichier, setFichier] = useState(null)
+  const [chargement, setChargement] = useState(false)
+  const [audioUrl, setAudioUrl] = useState(null)
+  const [erreur, setErreur] = useState('')
+
+  // Libérer l'ancienne URL audio
+  useEffect(() => {
+    return () => {
+      if (audioUrl) {
+        URL.revokeObjectURL(audioUrl)
+      }
+    }
+  }, [audioUrl])
+
+  const selectionnerFichier = event => {
+    const document = event.target.files[0]
+
+    setErreur('')
+    setAudioUrl(null)
+
+    if (!document) return
+
+    if (
+      document.type !== 'application/pdf' &&
+      !document.name.toLowerCase().endsWith('.pdf')
+    ) {
+      setErreur('Veuillez sélectionner un fichier PDF.')
+      setFichier(null)
+      return
+    }
+
+    if (document.size > 10 * 1024 * 1024) {
+      setErreur('Le fichier ne doit pas dépasser 10 Mo.')
+      setFichier(null)
+      return
+    }
+
+    setFichier(document)
+  }
+
+  const supprimerFichier = () => {
+    setFichier(null)
+    setAudioUrl(null)
+    setErreur('')
+
+    const input = document.getElementById('fichier-pdf')
+    if (input) input.value = ''
+  }
+
+  const convertirEnAudio = async () => {
+    if (!fichier) {
+      setErreur("Veuillez d'abord sélectionner un fichier PDF.")
+      return
+    }
+
+    setChargement(true)
+    setErreur('')
+    setAudioUrl(null)
+
+    try {
+      const formulaire = new FormData()
+      formulaire.append('fichier', fichier)
+
+      const reponse = await fetch(
+        'http://localhost:5000/api/documents/convertir',
+        {
+          method: 'POST',
+          body: formulaire,
+        }
+      )
+
+      if (!reponse.ok) {
+        const resultat = await reponse.json()
+        throw new Error(resultat.message || 'La conversion a échoué.')
+      }
+
+      const audio = await reponse.blob()
+      const nouvelleUrl = URL.createObjectURL(audio)
+
+      setAudioUrl(nouvelleUrl)
+    } catch (error) {
+      console.error('Erreur de conversion :', error)
+      setErreur(error.message || 'Impossible de contacter le serveur.')
+    } finally {
+      setChargement(false)
+    }
+  }
+
+  return (
+    <>
+      <Header />
+      <section className='section-importation'>
+        <div className='conteneur-importation'>
+          <div className='entete-importation'>
+            <h2>
+              Transformez vos cours en <span>expérience audio.</span>
+            </h2>
+
+            <p>
+              Importez votre document PDF et laissez PelkaStudy le transformer
+              en une expérience d'écoute agréable.
+            </p>
+          </div>
+
+          <div className='carte-importation'>
+            <label htmlFor='fichier-pdf' className='zone-depot'>
+              <input
+                type='file'
+                id='fichier-pdf'
+                accept='.pdf,application/pdf'
+                onChange={selectionnerFichier}
+                hidden
+              />
+
+              <div className='icone-importation'>
+                <UploadCloud size={32} />
+              </div>
+
+              <h3>Déposez votre cours ici</h3>
+              <p>ou cliquez pour parcourir vos fichiers</p>
+
+              <span className='format-fichier'>
+                PDF uniquement · 10 Mo maximum
+              </span>
+            </label>
+
+            {fichier && (
+              <div className='fichier-selectionne'>
+                <FileText size={25} />
+
+                <div className='informations-fichier'>
+                  <strong>{fichier.name}</strong>
+                  <span>{(fichier.size / (1024 * 1024)).toFixed(2)} Mo</span>
+                </div>
+
+                <button
+                  type='button'
+                  onClick={supprimerFichier}
+                  aria-label='Supprimer le fichier'
+                >
+                  <X size={20} />
+                </button>
+              </div>
+            )}
+
+            <div className='option-musique'>
+              <Music2 size={20} />
+              <span>Votre cours sera accompagné d'une musique douce.</span>
+            </div>
+
+            {erreur && <p className='message-erreur'>{erreur}</p>}
+
+            <button
+              className='bouton-conversion'
+              disabled={!fichier || chargement}
+              onClick={convertirEnAudio}
+              type='button'
+            >
+              {chargement ? (
+                <>
+                  <LoaderCircle className='icone-chargement' size={20} />
+                  Conversion en cours...
+                </>
+              ) : (
+                'Convertir en audio'
+              )}
+            </button>
+
+            {audioUrl && (
+              <div className='resultat-audio'>
+                <h3>Votre audio est prêt !</h3>
+
+                <audio controls src={audioUrl}>
+                  Votre navigateur ne supporte pas la lecture audio.
+                </audio>
+
+                <a
+                  href={audioUrl}
+                  download='PelkaStudy.mp3'
+                  className='bouton-telechargement'
+                >
+                  <Download size={19} />
+                  Télécharger mon audio
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}
+
+export default ImportationPDF

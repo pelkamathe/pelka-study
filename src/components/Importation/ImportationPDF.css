@@ -1,0 +1,261 @@
+
+.section-importation {
+  width: 100%;
+  padding: 50px 20px;
+}
+
+.conteneur-importation {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.entete-importation {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.sous-titre-importation {
+  display: inline-block;
+  color: #5269e8;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 15px;
+}
+
+.entete-importation h2 {
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 700;
+  color: #172033;
+  line-height: 1.2;
+  margin-bottom: 15px;
+}
+
+.entete-importation h2 span {
+  color: #5269e8;
+}
+
+.entete-importation p {
+  max-width: 550px;
+  margin: 0 auto;
+  color: #737d90;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.carte-importation {
+  background: #ffffff;
+  border: 1px solid #e8ebf2;
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: 0 12px 40px rgba(30, 41, 59, 0.06);
+}
+
+.zone-depot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  padding: 30px 20px;
+  border: 2px dashed #cbd2e4;
+  border-radius: 15px;
+  background: #fafbff;
+  cursor: pointer;
+  transition: 0.25s ease;
+  text-align: center;
+}
+
+.zone-depot:hover {
+  border-color: #5269e8;
+  background: #f4f6ff;
+}
+
+.icone-importation {
+  width: 65px;
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: #e9edff;
+  color: #5269e8;
+  margin-bottom: 20px;
+}
+
+.zone-depot h3 {
+  font-size: 19px;
+  color: #202a40;
+  margin-bottom: 8px;
+}
+
+.zone-depot p {
+  color: #737d90;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+.format-fichier {
+  font-size: 12px;
+  color: #929bad;
+}
+
+.fichier-selectionne {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  margin-top: 20px;
+  background: #f5f7ff;
+  border: 1px solid #e3e8ff;
+  border-radius: 12px;
+  color: #5269e8;
+}
+
+.informations-fichier {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+}
+
+.informations-fichier strong {
+  color: #202a40;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.informations-fichier span {
+  color: #929bad;
+  font-size: 12px;
+}
+
+.fichier-selectionne button {
+  border: none;
+  background: transparent;
+  color: #737d90;
+  cursor: pointer;
+  padding: 5px;
+}
+
+.fichier-selectionne button:hover {
+  color: #e34d59;
+}
+
+.option-musique {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 25px 0;
+  color: #68748b;
+  font-size: 13px;
+}
+
+.option-musique svg {
+  color: #5269e8;
+  flex-shrink: 0;
+}
+
+.bouton-conversion {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  background: #5269e8;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.bouton-conversion:hover:not(:disabled) {
+  background: #4055cf;
+  transform: translateY(-2px);
+}
+
+.bouton-conversion:disabled {
+  background: #c5cbe0;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .section-importation {
+    padding: 30px 10px;
+  }
+
+  .carte-importation {
+    padding: 18px;
+    border-radius: 15px;
+  }
+
+  .zone-depot {
+    min-height: 220px;
+  }
+
+  .entete-importation {
+    margin-bottom: 28px;
+  }
+}
+
+.message-erreur {
+  color: #dc3545;
+  font-size: 14px;
+  margin: 15px 0;
+}
+
+.bouton-conversion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.icone-chargement {
+  animation: tourner 1s linear infinite;
+}
+
+@keyframes tourner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.resultat-audio {
+  margin-top: 25px;
+  padding: 20px;
+  border: 1px solid #e3e8ff;
+  border-radius: 12px;
+  background: #f8f9ff;
+}
+
+.resultat-audio h3 {
+  color: #202a40;
+  font-size: 17px;
+  margin-bottom: 15px;
+}
+
+.resultat-audio audio {
+  display: block;
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+.bouton-telechargement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px;
+  border-radius: 10px;
+  background: #5269e8;
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.bouton-telechargement:hover {
+  background: #4055cf;
+}

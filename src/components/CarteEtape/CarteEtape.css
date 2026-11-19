@@ -1,0 +1,54 @@
+
+.carte-etape {
+  background: #fff;
+  padding: 28px;
+  border-radius: 18px;
+  border: 1px solid #eeeef5;
+  display: flex;
+  flex-direction: column;
+  min-height: 280px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.carte-etape:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(30, 30, 80, 0.07);
+}
+
+.carte-numero {
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  background: #e8edff;
+  color: #526be0;
+  border-radius: 12px;
+  font-weight: 700;
+  margin-bottom: 22px;
+}
+
+.carte-etape h3 {
+  font-size: 20px;
+  margin: 0 0 12px;
+  color: #19192b;
+}
+
+.carte-etape p {
+  color: #73738a;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0 0 25px;
+}
+
+.carte-information {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f0f2ff;
+  color: #5265c5;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: auto;
+}

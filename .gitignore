@@ -1,0 +1,45 @@
+# --- Dépendances Node.js ---
+node_modules/
+# Si tu utilises npm
+npm-debug.log*
+# Si tu utilises yarn
+yarn-debug.log*
+yarn-error.log*
+# Si tu utilises pnpm
+pnpm-debug.log*
+
+.venv/
+venv/
+ENV/
+env/
+
+# Fichiers de cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# --- Fichiers générés par Vite / Build ---
+dist/
+dist-ssr/
+*.local
+
+# --- Système d'exploitation ---
+# Mac
+.DS_Store
+# Windows
+Thumbs.db
+
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+.env
+.env.local
+.env.*.local
+
+
+backend/python-tts/audios/
+backend/python-tts/musiques/
