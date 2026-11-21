@@ -333,3 +333,268 @@
     justify-content: space-between;
   }
 }
+
+
+/* ANIMATIONS DU HERO */
+
+.hero__visuel {
+  animation: apparition-visuel 0.8s ease both;
+}
+
+.hero__contenu > * {
+  animation: apparition-contenu 0.65s ease both;
+}
+
+.hero__badge {
+  animation-delay: 0.1s;
+}
+
+.hero__titre {
+  animation-delay: 0.2s;
+}
+
+.hero__description {
+  animation-delay: 0.3s;
+}
+
+.hero__actions {
+  animation-delay: 0.4s;
+}
+
+.hero__preuve {
+  animation-delay: 0.5s;
+}
+
+@keyframes apparition-contenu {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes apparition-visuel {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* INTERACTIONS */
+
+.hero__image {
+  transition: transform 0.7s ease;
+}
+
+.hero__visuel:hover .hero__image {
+  transform: scale(1.025);
+}
+
+.hero__bouton-principal,
+.hero__bouton-secondaire {
+  transition: transform 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.hero__bouton-principal:hover,
+.hero__bouton-secondaire:hover {
+  transform: translateY(-3px);
+}
+
+.hero__bouton-principal:active,
+.hero__bouton-secondaire:active {
+  transform: scale(0.98);
+}
+
+/* TABLETTES */
+
+@media (max-width: 900px) {
+  .hero {
+    padding: 45px 22px;
+  }
+
+  .hero__conteneur {
+    gap: 30px;
+    min-width: 0;
+  }
+
+  .hero__titre {
+    font-size: clamp(36px, 5vw, 46px);
+    letter-spacing: -1.5px;
+  }
+
+  .hero__visuel {
+    height: 400px;
+    min-width: 0;
+  }
+
+  .hero__carte-audio {
+    left: 10px;
+    right: 10px;
+  }
+}
+
+/* MOBILES */
+
+@media (max-width: 650px) {
+  .hero {
+    width: 100%;
+    min-height: auto;
+    padding: 0 18px 40px;
+  }
+
+  .hero__conteneur {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "visuel"
+      "contenu";
+    gap: 34px;
+  }
+
+  .hero__visuel {
+    width: 100%;
+    height: clamp(240px, 78vw, 330px);
+    margin: 0;
+    border-radius: 0 0 18px 18px;
+  }
+
+  .hero__image {
+    border-radius: 0 0 18px 18px;
+    object-position: center;
+  }
+
+  .hero__visuel::after {
+    border-radius: 0 0 18px 18px;
+  }
+
+  .hero__contenu {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .hero__badge {
+    margin: 0 auto 20px;
+    padding: 9px 13px;
+    font-size: 12px;
+  }
+
+  .hero__titre {
+    width: 100%;
+    margin: 0 auto 18px;
+    font-size: clamp(31px, 8.5vw, 40px);
+    line-height: 1.17;
+    letter-spacing: -1.3px;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .hero__description {
+    width: 100%;
+    max-width: 470px;
+    margin: 0 auto 24px;
+    font-size: 14px;
+    line-height: 1.75;
+    overflow-wrap: break-word;
+  }
+
+  .hero__actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 11px;
+    margin-bottom: 23px;
+  }
+
+  .hero__bouton-principal,
+  .hero__bouton-secondaire {
+    width: 100%;
+    min-height: 45px;
+    padding: 12px 15px;
+    font-size: 13px;
+  }
+
+  .hero__preuve {
+    align-items: center;
+  }
+
+  .hero__etoiles {
+    justify-content: center;
+  }
+
+  .hero__visuel:hover .hero__image {
+    transform: none;
+  }
+
+  .hero__carte-audio {
+    left: 10px;
+    right: 10px;
+    bottom: 12px;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 11px;
+  }
+
+  .hero__carte-icone {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
+  .hero__carte-audio div:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .hero__carte-audio strong {
+    font-size: 12px;
+  }
+
+  .hero__carte-audio span {
+    font-size: 10px;
+  }
+}
+
+/* TRÈS PETITS MOBILES */
+
+@media (max-width: 360px) {
+  .hero {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .hero__titre {
+    font-size: 31px;
+  }
+
+  .hero__description {
+    font-size: 13px;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .entete,
+  .hero__visuel,
+  .hero__contenu > *,
+  .hero__bouton-principal,
+  .hero__bouton-secondaire,
+  .hero__image {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

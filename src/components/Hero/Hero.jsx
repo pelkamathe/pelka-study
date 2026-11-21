@@ -25,7 +25,7 @@ function Hero() {
           </p>
 
           <div className='hero__actions'>
-            <button className='hero__bouton-principal' onClick={navigate('/convertir')}>
+            <button className='hero__bouton-principal' onClick={ () => navigate('/convertir')}>
               <Upload size={19} />
               Convertir un PDF
             </button>

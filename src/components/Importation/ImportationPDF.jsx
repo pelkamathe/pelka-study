@@ -7,7 +7,7 @@ import {
   Download,
   LoaderCircle,
 } from 'lucide-react'
-
+import { VOIX_PAR_DEFAUT } from '../../data/voix'
 import './ImportationPDF.css'
 import Header from '../Header/Header'
 
@@ -16,6 +16,7 @@ function ImportationPDF() {
   const [chargement, setChargement] = useState(false)
   const [audioUrl, setAudioUrl] = useState(null)
   const [erreur, setErreur] = useState('')
+  const voixChoisie = localStorage.getItem('voixChoisie') || VOIX_PAR_DEFAUT
 
   // Libérer l'ancienne URL audio
   useEffect(() => {
@@ -74,6 +75,7 @@ function ImportationPDF() {
     try {
       const formulaire = new FormData()
       formulaire.append('fichier', fichier)
+      formulaire.append('voix', voixChoisie)
 
       const reponse = await fetch(
         'http://localhost:5000/api/documents/convertir',

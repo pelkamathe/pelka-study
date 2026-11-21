@@ -5,9 +5,12 @@ import uuid
 import edge_tts
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
+from pydub import AudioSegment
+
 
 app = FastAPI(
     title="PelkaStudy API",
@@ -15,8 +18,27 @@ app = FastAPI(
     version="1.0.0"
 )
 
-DOSSIER_AUDIOS = "audios"
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Chemins des fichiers
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+DOSSIER_AUDIOS = os.path.join(BASE_DIR, "audios")
+DOSSIER_MUSIQUES = os.path.join(BASE_DIR, "musiques")
+
+FICHIER_MUSIQUE = os.path.join(
+    DOSSIER_MUSIQUES,
+    "fond.mp3"
+)
+
 os.makedirs(DOSSIER_AUDIOS, exist_ok=True)
+os.makedirs(DOSSIER_MUSIQUES, exist_ok=True)
 
 
 class RequeteAudio(BaseModel):
@@ -62,30 +84,67 @@ async def obtenir_voix():
 
 @app.post("/generate")
 async def generer_audio(requete: RequeteAudio):
-    nom_fichier = f"{uuid.uuid4()}.mp3"
-    chemin_fichier = os.path.join(DOSSIER_AUDIOS, nom_fichier)
+
+    identifiant = str(uuid.uuid4())
+
+    chemin_voix = os.path.join(
+        DOSSIER_AUDIOS,
+        f"voix_{identifiant}.mp3"
+    )
+
+    chemin_final = os.path.join(
+        DOSSIER_AUDIOS,
+        f"{identifiant}.mp3"
+    )
 
     try:
+        # 1. Générer la narration
         communicate = edge_tts.Communicate(
             text=requete.texte,
             voice=requete.voix,
             rate=requete.vitesse
         )
 
-        await communicate.save(chemin_fichier)
+        await communicate.save(chemin_voix)
+
+        # 2. Vérifier la présence de la musique
+        if not os.path.isfile(FICHIER_MUSIQUE):
+            raise FileNotFoundError(
+                "Le fichier musiques/fond.mp3 est introuvable."
+            )
+        
+        audio_voix = AudioSegment.from_mp3(chemin_voix)
+        musique = AudioSegment.from_mp3(FICHIER_MUSIQUE)
+
+        musique = musique - 18
+
+        repetitions = (len(audio_voix) // len(musique)) + 1
+        musique = (musique * repetitions)[:len(audio_voix)]
+        audio_final = audio_voix.overlay(musique)
+
+        audio_final.export(
+            chemin_final,
+            format="mp3",
+            bitrate="192k"
+        )
 
         return FileResponse(
-            path=chemin_fichier,
+            path=chemin_final,
             media_type="audio/mpeg",
-            filename=nom_fichier,
-            background=BackgroundTask(os.remove, chemin_fichier)
+            filename="PelkaStudy.mp3",
+            background=BackgroundTask(os.remove, chemin_final)
         )
 
     except Exception as erreur:
-        if os.path.exists(chemin_fichier):
-            os.remove(chemin_fichier)
+
+        if os.path.exists(chemin_final):
+            os.remove(chemin_final)
 
         raise HTTPException(
             status_code=500,
             detail=f"Erreur de génération audio : {str(erreur)}"
         )
+
+    finally:
+        if os.path.exists(chemin_voix):
+            os.remove(chemin_voix)

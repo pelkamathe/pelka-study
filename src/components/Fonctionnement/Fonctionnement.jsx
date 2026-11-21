@@ -18,7 +18,7 @@ const etapes = [
     description:
       "Sélectionnez une voix naturelle masculine ou féminine et adaptez la cadence à votre rythme.",
     icone: AudioLines,
-    information: "8 voix d'experts · Studio HD"
+    information: "Plusieurs voix d'experts · Studio HD"
   },
   {
     numero: "03",

@@ -2,9 +2,10 @@
 import { useRef, useState } from "react";
 import { Play, Pause } from "lucide-react";
 import "./LecteurAudio.css";
+import sonTest from '../../../public/audio/kevin_kade.mp3'
 
 function LecteurAudio({
-  audioUrl = "",
+  audioUrl = sonTest,
   titreDocument = "Droit constitutionnel.pdf"
 }) {
   const audioRef = useRef(null);

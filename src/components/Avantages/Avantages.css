@@ -1,0 +1,105 @@
+
+.section-avantages {
+  padding: 100px 7%;
+  background: #ffffff;
+}
+
+.conteneur-avantages {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.entete-avantages {
+  max-width: 650px;
+  margin: 0 auto 55px;
+  text-align: center;
+}
+
+.surtitre-avantages {
+  color: #5269e8;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.entete-avantages h2 {
+  margin: 18px 0;
+  color: #17251f;
+  font-size: clamp(30px, 4vw, 43px);
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.entete-avantages h2 span {
+  color: #5269e8;
+}
+
+.entete-avantages p {
+  color: #77827c;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.grille-avantages {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+
+.carte-avantage {
+  padding: 28px 23px;
+  background: #f8faf9;
+  border: 1px solid #edf1ee;
+  border-radius: 16px;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.carte-avantage:hover {
+  transform: translateY(-5px);
+  border-color: #b8e5ce;
+}
+
+.icone-avantage {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e5f6ed;
+  color: #5269e8;
+  border-radius: 12px;
+  margin-bottom: 25px;
+}
+
+.carte-avantage h3 {
+  color: #17251f;
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+
+.carte-avantage p {
+  color: #77827c;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+@media (max-width: 950px) {
+  .grille-avantages {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 550px) {
+  .section-avantages {
+    padding: 70px 5%;
+  }
+
+  .grille-avantages {
+    grid-template-columns: 1fr;
+  }
+
+  .entete-avantages {
+    margin-bottom: 35px;
+  }
+}

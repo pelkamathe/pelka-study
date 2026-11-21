@@ -1,0 +1,392 @@
+
+.page-bibliotheque {
+  min-height: 100vh;
+  padding: 125px 25px 70px;
+  background: #f8faf9;
+}
+
+.conteneur-bibliotheque {
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+/* En-tête */
+
+.entete-bibliotheque {
+  max-width: 650px;
+  margin: 0 auto 55px;
+  text-align: center;
+}
+
+.surtitre-bibliotheque {
+  color: #5269e8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.entete-bibliotheque h1 {
+  margin: 15px 0 12px;
+  color: #17251f;
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 700;
+}
+
+.entete-bibliotheque p {
+  color: #77827c;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* Titre de la grille */
+
+.entete-grille-voix {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.entete-grille-voix h2 {
+  margin: 0;
+  color: #24332b;
+  font-size: 19px;
+}
+
+.entete-grille-voix span {
+  color: #77827c;
+  font-size: 13px;
+}
+
+/* Grille et cartes */
+
+.grille-voix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.carte-voix {
+  min-width: 0;
+  padding: 25px;
+  background: #ffffff;
+  border: 1px solid #e8eee9;
+  border-radius: 17px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.carte-voix:hover {
+  transform: translateY(-3px);
+  border-color: #c6e6d4;
+  box-shadow: 0 12px 30px rgba(29, 73, 49, 0.06);
+}
+
+.carte-voix--active {
+  border: 1.5px solid #5269e8;
+  background: #fcfffd;
+}
+
+/* Avatar et sélection */
+
+.haut-carte-voix {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.avatar-voix {
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #e5f5eb;
+  color: #5269e8;
+  font-size: 18px;
+  font-weight: 700;
+  border: 3px solid #f3faf5;
+}
+
+.badge-selection {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 20px;
+  background: #e8f7ee;
+  color: #5269e8;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Informations de la voix */
+
+.informations-voix h2 {
+  margin: 0 0 7px;
+  color: #1d2c23;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.informations-voix p {
+  margin: 0 0 7px;
+  color: #77827c;
+  font-size: 13px;
+}
+
+.genre-voix {
+  display: inline-block;
+  color: #5269e8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Lecteur audio */
+
+.lecteur-extrait {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 23px 0;
+  padding: 14px 12px;
+  border: 1px solid #edf1ee;
+  border-radius: 12px;
+  background: #fafcfb;
+}
+
+.bouton-lecture {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: #e5f5eb;
+  color: #5269e8;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.bouton-lecture:hover {
+  background: #d5efdf;
+  transform: scale(1.05);
+}
+
+.bouton-lecture:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.zone-onde-audio {
+  flex: 1;
+  min-width: 0;
+}
+
+.onde-audio {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.barre-audio {
+  width: 3px;
+  min-width: 2px;
+  border-radius: 5px;
+  transition: background 0.2s ease;
+}
+
+.barre-audio--animee {
+  animation: animation-onde 0.8s ease-in-out infinite alternate;
+}
+
+.barre-audio--animee:nth-child(3n) {
+  animation-delay: 0.2s;
+}
+
+.barre-audio--animee:nth-child(3n + 1) {
+  animation-delay: 0.4s;
+}
+
+/* Barre de progression */
+
+.progression-audio {
+  margin-top: 5px;
+}
+
+.progression-audio input {
+  width: 100%;
+  height: 4px;
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 10px;
+  outline: none;
+  background: linear-gradient(
+    to right,
+    #5269e8 var(--progression),
+    #e0e9e3 var(--progression)
+  );
+  cursor: pointer;
+}
+
+.progression-audio input::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #5269e8;
+}
+
+.progression-audio input::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border: none;
+  border-radius: 50%;
+  background: #5269e8;
+}
+
+.progression-audio input:disabled {
+  cursor: default;
+}
+
+.temps-audio {
+  flex-shrink: 0;
+  color: #77827c;
+  font-size: 10px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bouton de sélection */
+
+.bouton-choix-voix {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #5269e8;
+  border-radius: 10px;
+  background: #5269e8;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.bouton-choix-voix:hover {
+  background: #128956;
+}
+
+.carte-voix--active .bouton-choix-voix {
+  background: #e8f7ee;
+  color: #5269e8;
+  border-color: #e8f7ee;
+  cursor: default;
+}
+
+/* Informations et états */
+
+.information-selection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 35px;
+  color: #77827c;
+  font-size: 13px;
+  text-align: center;
+}
+
+.information-selection svg {
+  flex-shrink: 0;
+  color: #5269e8;
+}
+
+.etat-bibliotheque {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 60px 15px;
+  color: #77827c;
+  font-size: 14px;
+}
+
+.icone-chargement {
+  animation: rotation 1s linear infinite;
+}
+
+.message-erreur,
+.message-vide {
+  padding: 18px;
+  border-radius: 10px;
+  background: #fff1f0;
+  color: #c0392b;
+  text-align: center;
+  font-size: 14px;
+}
+
+.message-vide {
+  background: #f0f5f1;
+  color: #77827c;
+}
+
+@keyframes rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes animation-onde {
+  from {
+    transform: scaleY(0.65);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Responsive */
+
+@media (max-width: 750px) {
+  .grille-voix {
+    grid-template-columns: 1fr;
+  }
+
+  .page-bibliotheque {
+    padding: 110px 18px 50px;
+  }
+
+  .entete-bibliotheque {
+    margin-bottom: 40px;
+  }
+}
+
+@media (max-width: 420px) {
+  .carte-voix {
+    padding: 20px;
+  }
+
+  .lecteur-extrait {
+    gap: 9px;
+    padding: 12px 9px;
+  }
+
+  .temps-audio {
+    font-size: 9px;
+  }
+}
