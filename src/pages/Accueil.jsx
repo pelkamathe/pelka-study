@@ -3,6 +3,7 @@ import Hero from "../components/Hero/Hero";
 import LecteurAudio from "../components/LecteurAudio/LecteurAudio";
 import Fonctionnement from "../components/Fonctionnement/Fonctionnement";
 import Avantages from "../components/Avantages/Avantages";
+import Footer from "../components/Footer/Footer";
 
 function Accueil() {
   return (
@@ -12,6 +13,7 @@ function Accueil() {
       <LecteurAudio />
       <Fonctionnement />
       <Avantages />
+      <Footer />
     </>
   );
 }

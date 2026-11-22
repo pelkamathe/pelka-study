@@ -1,0 +1,59 @@
+.page-apropos {
+  min-height: 100vh;
+  background: #ffffff;
+}
+
+.conteneur-apropos {
+  width: min(900px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 125px 0 70px;
+}
+
+/* Présentation générale */
+
+.section-presentation {
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.icone-apropos {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: #f0f0ff;
+  color: #4648d5;
+}
+
+.surtitre-apropos {
+  display: block;
+  margin-bottom: 14px;
+  color: #4648d5;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.section-presentation h1 {
+  margin: 0 0 22px;
+  color: #202124;
+  font-size: clamp(28px, 4vw, 38px);
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.section-presentation h1 span {
+  color: #4648d5;
+}
+
+.section-presentation p{
+  color: #666873;
+  font-size: 15px;
+  line-height: 1.9;
+  margin: 0 auto 15px;
+}
+

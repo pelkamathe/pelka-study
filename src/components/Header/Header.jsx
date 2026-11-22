@@ -16,60 +16,88 @@ function Header() {
     { nom: 'Accueil', lien: '/' },
     { nom: 'Convertir', lien: '/convertir' },
     { nom: 'Bibliothèque', lien: '/bibliotheque' },
-    { nom: 'À propos', lien: '/#apropos' },
+    { nom: 'À propos', lien: '/apropos' },
   ]
+
+  const fermerMenu = () => setMenuOuvert(false)
 
   return (
     <header className='entete'>
       <div className='entete__conteneur'>
-        <div className='entete__identite'>
-          <div className='entete__logo'>
-            <AudioLines size={27} />
-            <span>Pel-Study</span>
-          </div>
-        </div>
+        <Link
+          to='/'
+          className='entete__logo'
+          onClick={fermerMenu}
+          aria-label='Pel-Study, accueil'
+        >
+          <AudioLines size={25} />
+          <span>Pel-Study</span>
+        </Link>
 
         <nav
+          id='navigation-principale'
           className={`entete__navigation ${
             menuOuvert ? 'entete__navigation--ouverte' : ''
           }`}
         >
-          {liensNavigation.map(element => (
-            <Link
-              key={element.nom}
-              to={element.lien}
-              className={`entete__lien ${
-                location.pathname === element.lien ? 'entete__lien--actif' : ''
-              }`}
-              onClick={() => setMenuOuvert(false)}
-            >
-              {element.nom}
-            </Link>
-          ))}
+          {liensNavigation.map(element => {
+            const actif =
+              element.lien === '/'
+                ? location.pathname === '/'
+                : element.lien === '/apropos'
+                  ? false
+                  : location.pathname === element.lien
+
+            return (
+              <Link
+                key={element.nom}
+                to={element.lien}
+                className={`entete__lien ${actif ? 'entete__lien--actif' : ''}`}
+                onClick={fermerMenu}
+              >
+                {element.nom}
+              </Link>
+            )
+          })}
         </nav>
 
         <div className='entete__actions'>
           <button
+            type='button'
             className='entete__bouton-nouveau'
-            onClick={() => naviguer('/convertir')}
+            onClick={() => {
+              fermerMenu()
+              naviguer('/convertir')
+            }}
           >
             <Plus size={18} />
             <span>Nouveau PDF</span>
           </button>
 
-          <button className='entete__notification' aria-label='Notifications'>
+          <button
+            type='button'
+            className='entete__notification'
+            aria-label='Notifications'
+          >
             <Bell size={20} />
           </button>
 
-          <button className='entete__profil'>
-            <img src={logo} alt='Profil utilisateur' />
+          <button
+            type='button'
+            className='entete__profil'
+            aria-label='Profil utilisateur'
+          >
+            <img src={logo} alt='' />
             <ChevronDown size={18} />
           </button>
 
           <button
+            type='button'
             className='entete__menu-mobile'
             onClick={() => setMenuOuvert(!menuOuvert)}
-            aria-label='Ouvrir le menu'
+            aria-label={menuOuvert ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-expanded={menuOuvert}
+            aria-controls='navigation-principale'
           >
             {menuOuvert ? <X size={23} /> : <Menu size={23} />}
           </button>

@@ -1,16 +1,17 @@
-
 import { useEffect, useRef, useState } from 'react'
-
 import {
   Check,
   Play,
   Pause,
   LoaderCircle,
   Headphones,
+  Volume2,
 } from 'lucide-react'
 
 import Header from '../components/Header/Header'
 import './Bibliotheque.css'
+
+const TTS_API_URL = import.meta.env.VITE_TTS_API_URL || 'http://localhost:8000'
 
 const VOIX_PAR_DEFAUT = 'fr-FR-DeniseNeural'
 
@@ -25,6 +26,20 @@ const PAYS = {
   LU: 'Luxembourg',
 }
 
+const PHOTOS_FEMMES = [
+  'https://randomuser.me/api/portraits/women/44.jpg',
+  'https://randomuser.me/api/portraits/women/68.jpg',
+  'https://randomuser.me/api/portraits/women/32.jpg',
+  'https://randomuser.me/api/portraits/women/12.jpg',
+]
+
+const PHOTOS_HOMMES = [
+  'https://randomuser.me/api/portraits/men/32.jpg',
+  'https://randomuser.me/api/portraits/men/45.jpg',
+  'https://randomuser.me/api/portraits/men/75.jpg',
+  'https://randomuser.me/api/portraits/men/18.jpg',
+]
+
 function Bibliotheque() {
   const [voixDisponibles, setVoixDisponibles] = useState([])
 
@@ -32,11 +47,12 @@ function Bibliotheque() {
     () => localStorage.getItem('voixChoisie') || VOIX_PAR_DEFAUT
   )
 
+  const [texteTest, setTexteTest] = useState(TEXTE_DEMONSTRATION)
+
   const [chargement, setChargement] = useState(true)
   const [erreur, setErreur] = useState('')
   const [erreurAudio, setErreurAudio] = useState('')
 
-  const [voixEnCours, setVoixEnCours] = useState(null)
   const [lecture, setLecture] = useState(false)
   const [chargementAudio, setChargementAudio] = useState(false)
 
@@ -47,26 +63,23 @@ function Bibliotheque() {
   const audioRef = useRef(null)
   const urlAudioRef = useRef(null)
   const requeteAudioRef = useRef(0)
+  const texteAudioRef = useRef('')
 
-  // Récupération des voix disponibles
+  // Récupération des voix
   useEffect(() => {
     const recupererVoix = async () => {
       try {
-        const reponse = await fetch('http://localhost:8000/voices')
+        const reponse = await fetch(`${TTS_API_URL}/voices`)
 
         if (!reponse.ok) {
           throw new Error('Impossible de récupérer les voix.')
         }
 
         const resultat = await reponse.json()
-
         setVoixDisponibles(resultat.voix || [])
       } catch (error) {
         console.error('Erreur de récupération des voix :', error)
-
-        setErreur(
-          'Impossible de charger les voix.'
-        )
+        setErreur('Impossible de charger les voix.')
       } finally {
         setChargement(false)
       }
@@ -89,14 +102,14 @@ function Bibliotheque() {
     }
   }, [])
 
-  // Sélection de la voix
+  // Sélection d'une voix
   const choisirVoix = identifiant => {
     setVoixChoisie(identifiant)
-
     localStorage.setItem('voixChoisie', identifiant)
+    setErreurAudio('')
   }
 
-  // Récupération du nom de la voix
+  // Nom de la voix
   const obtenirNom = identifiant => {
     const correspondance = identifiant.match(/\(([^,]+),\s*([^)]+)\)/)
 
@@ -106,38 +119,44 @@ function Bibliotheque() {
 
     const nomNeural = identifiant.match(/-([A-Za-z]+)Neural$/)
 
-    if (nomNeural) {
-      return nomNeural[1]
-    }
-
-    return identifiant
+    return nomNeural ? nomNeural[1] : identifiant
   }
 
-  // Récupération du pays
+  // Pays de la voix
   const obtenirPays = langue => {
-    const codePays = String(langue || '').split('-')[1]?.toUpperCase()
-
+    const codePays = String(langue || '')
+      .split('-')[1]
+      ?.toUpperCase()
     return PAYS[codePays] || codePays || 'Non précisé'
   }
 
-  // Traduction du genre
+  // Genre
   const obtenirGenre = genre => {
-    if (genre?.toLowerCase() === 'female') {
-      return 'Féminine'
-    }
-
-    if (genre?.toLowerCase() === 'male') {
-      return 'Masculine'
-    }
-
+    if (genre?.toLowerCase() === 'female') return 'Féminine'
+    if (genre?.toLowerCase() === 'male') return 'Masculine'
     return genre || 'Non précisé'
   }
 
-  // Formatage de la durée
+  // Initiales
+  const obtenirInitiales = nom =>
+    nom
+      .split(' ')
+      .map(partie => partie[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase()
+
+  // Photo selon le genre
+  const obtenirPhoto = (genre, index) => {
+    const photos =
+      genre?.toLowerCase() === 'female' ? PHOTOS_FEMMES : PHOTOS_HOMMES
+
+    return photos[index % photos.length]
+  }
+
+  // Formatage du temps
   const formaterTemps = secondes => {
-    if (!Number.isFinite(secondes)) {
-      return '0:00'
-    }
+    if (!Number.isFinite(secondes)) return '0:00'
 
     const minutes = Math.floor(secondes / 60)
     const secondesRestantes = Math.floor(secondes % 60)
@@ -145,18 +164,12 @@ function Bibliotheque() {
     return `${minutes}:${String(secondesRestantes).padStart(2, '0')}`
   }
 
-  // Arrêt de la lecture actuelle
+  // Arrêter le lecteur
   const arreterLecture = () => {
     requeteAudioRef.current += 1
 
     if (audioRef.current) {
       audioRef.current.pause()
-
-      audioRef.current.onended = null
-      audioRef.current.ontimeupdate = null
-      audioRef.current.onloadedmetadata = null
-      audioRef.current.onerror = null
-
       audioRef.current = null
     }
 
@@ -165,33 +178,38 @@ function Bibliotheque() {
       urlAudioRef.current = null
     }
 
-    setVoixEnCours(null)
+    texteAudioRef.current = ''
+
     setLecture(false)
     setChargementAudio(false)
-
     setProgression(0)
     setTempsEcoule(0)
     setDuree(0)
   }
 
-  // Lecture d'un extrait vocal
-  const lireExtrait = async identifiant => {
+  // Tester le texte avec la voix sélectionnée
+  const testerVoix = async () => {
+    const texte = texteTest.trim()
+
+    if (!texte) {
+      setErreurAudio('Veuillez saisir un texte à lire.')
+      return
+    }
+
     setErreurAudio('')
 
-    // Pause ou reprise de la même voix
-    if (voixEnCours === identifiant && audioRef.current) {
-      const audio = audioRef.current
-
+    // Pause ou reprise si le même texte est déjà chargé
+    if (
+      audioRef.current &&
+      texteAudioRef.current === texte &&
+      audioRef.current.dataset.voix === voixChoisie
+    ) {
       try {
-        if (audio.paused) {
-          if (audio.ended) {
-            audio.currentTime = 0
-          }
-
-          await audio.play()
+        if (audioRef.current.paused) {
+          await audioRef.current.play()
           setLecture(true)
         } else {
-          audio.pause()
+          audioRef.current.pause()
           setLecture(false)
         }
       } catch (error) {
@@ -202,100 +220,78 @@ function Bibliotheque() {
       return
     }
 
-    // Arrêter la voix précédente
     arreterLecture()
 
     const identifiantRequete = ++requeteAudioRef.current
 
-    setVoixEnCours(identifiant)
     setChargementAudio(true)
 
     try {
-      const reponse = await fetch('http://localhost:8000/generate', {
+      const reponse = await fetch(`${TTS_API_URL}/generate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          texte: TEXTE_DEMONSTRATION,
-          voix: identifiant,
+          texte,
+          voix: voixChoisie,
           vitesse: '+0%',
         }),
       })
 
       if (!reponse.ok) {
         const resultat = await reponse.json().catch(() => null)
-
         throw new Error(
-          resultat?.detail || "Impossible de générer l'extrait audio."
+          resultat?.detail || 'Impossible de générer le fichier audio.'
         )
       }
 
       const fichierAudio = await reponse.blob()
 
-      // Vérifier que la demande est toujours actuelle
-      if (identifiantRequete !== requeteAudioRef.current) {
-        return
-      }
+      if (identifiantRequete !== requeteAudioRef.current) return
 
       const urlAudio = URL.createObjectURL(fichierAudio)
 
       urlAudioRef.current = urlAudio
 
       const audio = new Audio(urlAudio)
+      audio.dataset.voix = voixChoisie
 
       audioRef.current = audio
+      texteAudioRef.current = texte
 
-      // Mise à jour de la progression
       audio.ontimeupdate = () => {
-        if (!audio.duration || !Number.isFinite(audio.duration)) {
-          return
-        }
+        if (!Number.isFinite(audio.duration)) return
 
         setTempsEcoule(audio.currentTime)
-
         setDuree(audio.duration)
-
-        setProgression(
-          (audio.currentTime / audio.duration) * 100
-        )
+        setProgression((audio.currentTime / audio.duration) * 100)
       }
 
-      // Récupération de la durée
       audio.onloadedmetadata = () => {
         if (Number.isFinite(audio.duration)) {
           setDuree(audio.duration)
         }
       }
 
-      // Fin de lecture
       audio.onended = () => {
         setLecture(false)
         setProgression(100)
       }
 
-      // Erreur de lecture
       audio.onerror = () => {
-        setErreurAudio(
-          "Une erreur est survenue pendant la lecture de l'extrait."
-        )
-
+        setErreurAudio('Une erreur est survenue pendant la lecture.')
         setLecture(false)
       }
 
       await audio.play()
 
       setLecture(true)
-
     } catch (error) {
       console.error('Erreur audio :', error)
 
       if (identifiantRequete === requeteAudioRef.current) {
-        setErreurAudio(
-          error.message || "Impossible de lire cet extrait."
-        )
-
-        setVoixEnCours(null)
+        setErreurAudio(error.message || 'Impossible de lire cet extrait.')
       }
     } finally {
       if (identifiantRequete === requeteAudioRef.current) {
@@ -304,11 +300,9 @@ function Bibliotheque() {
     }
   }
 
-  // Déplacement dans la progression audio
+  // Déplacement dans le lecteur
   const deplacerLecture = valeur => {
-    if (!audioRef.current || !duree) {
-      return
-    }
+    if (!audioRef.current || !duree) return
 
     const nouveauTemps = (Number(valeur) / 100) * duree
 
@@ -318,293 +312,198 @@ function Bibliotheque() {
     setProgression(Number(valeur))
   }
 
+  const nomVoixChoisie = voixDisponibles.find(voix => voix.nom === voixChoisie)
+
   return (
     <>
       <Header />
 
-      <main className="page-bibliotheque">
-
-        <div className="conteneur-bibliotheque">
-
-          {/* En-tête */}
-          <div className="entete-bibliotheque">
-
-            <span className="surtitre-bibliotheque">
+      <main className='page-bibliotheque'>
+        <div className='conteneur-bibliotheque'>
+          <header className='entete-bibliotheque'>
+            <span className='surtitre-bibliotheque'>
               PERSONNALISEZ VOTRE ÉCOUTE
             </span>
 
             <h1>Bibliothèque de voix</h1>
 
             <p>
-              Découvrez les voix disponibles et choisissez celle qui
-              vous accompagnera pendant vos révisions.
+              Découvrez les voix disponibles et testez celle qui vous
+              accompagnera pendant vos révisions.
             </p>
+          </header>
 
-          </div>
+          {/* Zone de test vocal */}
+          {!chargement && !erreur && (
+            <section className='zone-test-voix'>
+              <div className='titre-test-voix'>
+                <div className='icone-test-voix'>
+                  <Headphones size={21} />
+                </div>
+
+                <div>
+                  <h2>Tester une voix</h2>
+                  <p>Saisissez un texte pour écouter le résultat.</p>
+                </div>
+              </div>
+
+              <textarea
+                className='champ-texte-test'
+                value={texteTest}
+                onChange={event => setTexteTest(event.target.value)}
+                placeholder='Saisissez le texte que vous souhaitez écouter...'
+                maxLength={3000}
+              />
+
+              <div className='pied-test-voix'>
+                <span className='compteur-texte'>
+                  {texteTest.length}/3000 caractères
+                </span>
+
+                <span className='voix-test-active'>
+                  Voix :{' '}
+                  <strong>
+                    {nomVoixChoisie
+                      ? obtenirNom(nomVoixChoisie.nom)
+                      : voixChoisie}
+                  </strong>
+                </span>
+
+                <button
+                  type='button'
+                  className='bouton-tester'
+                  onClick={testerVoix}
+                  disabled={chargementAudio || !voixChoisie}
+                >
+                  {chargementAudio ? (
+                    <LoaderCircle size={17} className='icone-chargement' />
+                  ) : lecture ? (
+                    <Pause size={17} />
+                  ) : (
+                    <Play size={17} fill='currentColor' />
+                  )}
+
+                  {chargementAudio
+                    ? 'Génération...'
+                    : lecture
+                      ? 'Mettre en pause'
+                      : 'Écouter le texte'}
+                </button>
+              </div>
+
+              {erreurAudio && <p className='erreur-audio'>{erreurAudio}</p>}
+
+              <div className='progression-test'>
+                <input
+                  type='range'
+                  min='0'
+                  max='100'
+                  value={progression}
+                  onChange={event => deplacerLecture(event.target.value)}
+                  disabled={!audioRef.current || !duree}
+                  style={{
+                    '--progression': `${progression}%`,
+                  }}
+                  aria-label='Progression de la lecture'
+                />
+
+                <div className='temps-test'>
+                  <span>{formaterTemps(tempsEcoule)}</span>
+                  <span>{formaterTemps(duree)}</span>
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* Chargement */}
           {chargement && (
-            <div className="etat-bibliotheque">
-
-              <LoaderCircle
-                className="icone-chargement"
-                size={24}
-              />
-
-              Chargement des voix...
-
+            <div className='etat-bibliotheque'>
+              <LoaderCircle size={35} className='icone-chargement' />
+              <span>Chargement des voix...</span>
             </div>
           )}
 
-          {/* Erreur de chargement */}
-          {erreur && (
-            <p className="message-erreur">
-              {erreur}
-            </p>
-          )}
+          {/* Erreur */}
+          {erreur && <p className='message-erreur'>{erreur}</p>}
 
-          {/* Bibliothèque */}
+          {/* Liste des voix */}
           {!chargement && !erreur && (
-            <>
+            <section className='section-voix'>
+              <div className='entete-grille-voix'>
+                <div>
+                  <h2>Voix disponibles</h2>
+                  <p>Sélectionnez votre voix préférée.</p>
+                </div>
 
-              <div className="entete-grille-voix">
-
-                <h2>Voix disponibles</h2>
-
-                <span>
+                <span className='nombre-voix'>
                   {voixDisponibles.length} voix
                 </span>
-
               </div>
 
-              <div className="grille-voix">
-
-                {voixDisponibles.map(voix => {
-
+              <div className='grille-voix'>
+                {voixDisponibles.map((voix, index) => {
                   const selectionnee = voixChoisie === voix.nom
-
-                  const enCours = voixEnCours === voix.nom
-
                   const nom = obtenirNom(voix.nom)
 
-                  const initiales = nom
-                    .split(' ')
-                    .map(partie => partie[0])
-                    .join('')
-                    .slice(0, 2)
-                    .toUpperCase()
-
                   return (
-
-                    <article
+                    <button
+                      type='button'
                       key={voix.nom}
                       className={`carte-voix ${
                         selectionnee ? 'carte-voix--active' : ''
                       }`}
+                      onClick={() => choisirVoix(voix.nom)}
+                      aria-pressed={selectionnee}
                     >
-
-                      {/* Avatar */}
-                      <div className="haut-carte-voix">
-
-                        <div className="avatar-voix">
-                          {initiales}
-                        </div>
-
-                        {selectionnee && (
-                          <span className="badge-selection">
-
-                            <Check size={13} />
-
-                            Sélectionnée
-
-                          </span>
-                        )}
-
-                      </div>
-
-                      {/* Informations */}
-                      <div className="informations-voix">
-
-                        <h2>{nom}</h2>
-
-                        <p>
-                          Français · {obtenirPays(voix.langue)}
-                        </p>
-
-                        <span className="genre-voix">
-                          {obtenirGenre(voix.genre)}
+                      <div className='avatar-voix'>
+                        <span className='initiales-voix'>
+                          {obtenirInitiales(nom)}
                         </span>
 
+                        <img
+                          src={obtenirPhoto(voix.genre, index)}
+                          alt=''
+                          loading='lazy'
+                          onError={event => {
+                            event.currentTarget.style.display = 'none'
+                          }}
+                        />
                       </div>
 
-                      {/* Lecteur audio */}
-                      <div className="lecteur-extrait">
+                      <div className='informations-voix'>
+                        <h3>{nom}</h3>
 
-                        <button
-                          type="button"
-                          className="bouton-lecture"
-                          onClick={() => lireExtrait(voix.nom)}
-                          disabled={chargementAudio && enCours}
-                          aria-label={
-                            enCours && lecture
-                              ? 'Mettre en pause'
-                              : 'Écouter un extrait'
-                          }
-                        >
+                        <p>Français · {obtenirPays(voix.langue)}</p>
 
-                          {chargementAudio && enCours ? (
-
-                            <LoaderCircle
-                              size={18}
-                              className="icone-chargement"
-                            />
-
-                          ) : enCours && lecture ? (
-
-                            <Pause
-                              size={18}
-                              fill="currentColor"
-                            />
-
-                          ) : (
-
-                            <Play
-                              size={18}
-                              fill="currentColor"
-                            />
-
-                          )}
-
-                        </button>
-
-                        {/* Onde audio */}
-                        <div className="zone-onde-audio">
-
-                          <div className="onde-audio">
-
-                            {Array.from({ length: 32 }, (_, index) => (
-
-                              <span
-                                key={index}
-                                className={
-                                  enCours && lecture
-                                    ? 'barre-audio barre-audio--animee'
-                                    : 'barre-audio'
-                                }
-                                style={{
-                                  height: `${15 + ((index * 17) % 23)}px`,
-
-                                  background:
-                                    enCours &&
-                                    progression > (index / 32) * 100
-                                      ? '#5269e8'
-                                      : '#dce5df',
-                                }}
-                              />
-
-                            ))}
-
-                          </div>
-
-                          {/* Progression */}
-                          <div className="progression-audio">
-
-                            <input
-                              type="range"
-                              min="0"
-                              max="100"
-                              value={enCours ? progression : 0}
-                              onChange={event =>
-                                deplacerLecture(event.target.value)
-                              }
-                              disabled={!enCours || !duree}
-                              aria-label="Progression de l'extrait"
-                              style={{
-                                '--progression': `${
-                                  enCours ? progression : 0
-                                }%`,
-                              }}
-                            />
-
-                          </div>
-
-                        </div>
-
-                        {/* Durée */}
-                        <span className="temps-audio">
-
-                          {enCours
-                            ? formaterTemps(tempsEcoule)
-                            : '0:00'}
-
-                          {' / '}
-
-                          {enCours
-                            ? formaterTemps(duree)
-                            : '--:--'}
-
-                        </span>
-
+                        <span>{obtenirGenre(voix.genre)}</span>
                       </div>
 
-                      {/* Erreur audio */}
-                      {enCours && erreurAudio && (
-                        <p className="message-erreur">
-                          {erreurAudio}
-                        </p>
-                      )}
-
-                      {/* Sélection */}
-                      <button
-                        type="button"
-                        className="bouton-choix-voix"
-                        onClick={() => choisirVoix(voix.nom)}
+                      <span
+                        className={`case-selection ${
+                          selectionnee ? 'case-selection--active' : ''
+                        }`}
+                        aria-hidden='true'
                       >
-
-                        {selectionnee ? (
-
-                          <>
-                            <Check size={17} />
-                            Voix sélectionnée
-                          </>
-
-                        ) : (
-
-                          'Choisir cette voix'
-
-                        )}
-
-                      </button>
-
-                    </article>
-
+                        {selectionnee && <Check size={15} />}
+                      </span>
+                    </button>
                   )
                 })}
-
               </div>
 
-              {/* Aucune voix */}
               {voixDisponibles.length === 0 && (
-                <p className="message-vide">
-                  Aucune voix française disponible.
+                <p className='message-vide'>
+                  Aucune voix disponible pour le moment.
                 </p>
               )}
 
-              {/* Information */}
-              <div className="information-selection">
-
-                <Headphones size={19} />
-
-                Votre voix sélectionnée sera utilisée lors de votre
-                prochaine conversion.
-
+              <div className='information-selection'>
+                <Volume2 size={17} />
+                Votre voix sera utilisée lors de votre prochaine conversion.
               </div>
-
-            </>
+            </section>
           )}
-
         </div>
-
       </main>
     </>
   )

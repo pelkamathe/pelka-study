@@ -1,8 +1,9 @@
 import { Headphones, Upload, PlayCircle, ArrowRight } from 'lucide-react'
 
-import './Hero.css'
-import heroImage from '../Hero/head.png'
 import { useNavigate } from 'react-router-dom'
+
+import './Hero.css'
+import heroImage from './head.png'
 
 function Hero() {
   const navigate = useNavigate()
@@ -10,12 +11,10 @@ function Hero() {
   return (
     <section className='hero' id='accueil'>
       <div className='hero__conteneur'>
-        {/* Partie gauche : texte */}
         <div className='hero__contenu'>
           <h1 className='hero__titre'>
             Révisez vos cours
-            <br />
-            en <span>écoutant.</span>
+            <span> en écoutant.</span>
           </h1>
 
           <p className='hero__description'>
@@ -25,38 +24,40 @@ function Hero() {
           </p>
 
           <div className='hero__actions'>
-            <button className='hero__bouton-principal' onClick={ () => navigate('/convertir')}>
+            <button
+              type='button'
+              className='hero__bouton-principal'
+              onClick={() => navigate('/convertir')}
+            >
               <Upload size={19} />
               Convertir un PDF
             </button>
 
-            <button className='hero__bouton-secondaire'>
+            <button type='button' className='hero__bouton-secondaire' onClick={() => navigate('./bibliotheque')}>
               <PlayCircle size={20} />
               Voir la démonstration
             </button>
           </div>
         </div>
 
-        {/* Partie droite : photo */}
         <div className='hero__visuel'>
           <img
             src={heroImage}
-            alt='Étudiante travaillant avec son ordinateur'
+            alt='Étudiant écoutant un cours avec un casque audio'
             className='hero__image'
           />
 
-          {/* Décor */}
           <div className='hero__carte-audio'>
             <div className='hero__carte-icone'>
               <Headphones size={22} />
             </div>
 
-            <div>
+            <div className='hero__carte-informations'>
               <strong>Apprenez autrement</strong>
               <span>Vos cours, en version audio</span>
             </div>
 
-            <ArrowRight size={19} />
+            <ArrowRight size={19} className='hero__carte-fleche' />
           </div>
         </div>
       </div>

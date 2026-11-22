@@ -1,60 +1,35 @@
-/*  
-   HERO
-     */
-
 .hero {
   width: 100%;
   min-height: calc(100vh - 64px);
   padding: 55px 32px;
-
   display: flex;
   align-items: center;
-
   background: #f9f9ff;
+  height: 100vh;
 }
 
 .hero__conteneur {
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
-
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-areas: "contenu visuel";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 65px;
 }
 
-/*  
-   CONTENU GAUCHE
-     */
+/* CONTENU */
 
 .hero__contenu {
-  grid-area: contenu;
+  min-width: 0;
   max-width: 570px;
-}
-
-.hero__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-
-  padding: 10px 15px;
-  margin-bottom: 25px;
-
-  border-radius: 30px;
-  background: #e7e8ff;
-  color: #4648d4;
-
-  font-size: 13px;
-  font-weight: 600;
+  animation: hero-texte 0.7s ease both;
 }
 
 .hero__titre {
-  margin-bottom: 22px;
-
+  margin: 0 0 22px;
   color: #111c2d;
-  font-size: clamp(42px, 5vw, 65px);
+  font-size: clamp(38px, 5vw, 65px);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -2.5px;
@@ -66,16 +41,13 @@
 
 .hero__description {
   max-width: 510px;
-  margin-bottom: 30px;
-
+  margin: 0 0 30px;
   color: #646477;
   font-size: 17px;
   line-height: 1.8;
 }
 
-/*  
-   BOUTONS
-     */
+/* BOUTONS */
 
 .hero__actions {
   display: flex;
@@ -86,18 +58,20 @@
 
 .hero__bouton-principal,
 .hero__bouton-secondaire {
+  min-height: 47px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-
   padding: 14px 20px;
   border-radius: 10px;
-
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.2s ease;
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .hero__bouton-principal {
@@ -108,6 +82,8 @@
 
 .hero__bouton-principal:hover {
   background: #3537b5;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(70, 72, 212, 0.18);
 }
 
 .hero__bouton-secondaire {
@@ -118,254 +94,121 @@
 
 .hero__bouton-secondaire:hover {
   background: #f0f3ff;
+  transform: translateY(-2px);
 }
 
-/*  
-   AVIS
-     */
-
-.hero__preuve {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
+.hero__bouton-principal:active,
+.hero__bouton-secondaire:active {
+  transform: scale(0.98);
 }
 
-.hero__etoiles {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: #4648d4;
-}
-
-.hero__etoiles strong {
-  margin-left: 5px;
-  color: #111c2d;
-  font-size: 13px;
-}
-
-.hero__preuve p {
-  color: #646477;
-  font-size: 12px;
-}
-
-/*  
-   PHOTO DROITE
-     */
+/* VISUEL */
 
 .hero__visuel {
-  grid-area: visuel;
   position: relative;
   width: 100%;
   height: 490px;
-  border-radius: 22px;
+  min-width: 0;
+
   overflow: hidden;
+  border-radius: 22px;
+
+  animation: hero-image 0.8s ease both;
 }
 
 .hero__image {
   width: 100%;
   height: 100%;
+  display: block;
 
   object-fit: cover;
   object-position: center;
 
-  border-radius: 22px;
+  transition: transform 0.7s ease;
 }
 
-/* Voile dégradé sur la photo */
+.hero__visuel:hover .hero__image {
+  transform: scale(1.025);
+}
+
 .hero__visuel::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
-  border-radius: 22px;
+
   background: linear-gradient(
     to bottom,
     rgba(70, 72, 212, 0) 0%,
     rgba(70, 72, 212, 0.05) 50%,
     rgba(17, 28, 45, 0.55) 100%
   );
+
   pointer-events: none;
 }
 
-/*  
-   CARTE SUR LA PHOTO
-     */
+/* CARTE AUDIO */
 
 .hero__carte-audio {
   position: absolute;
   bottom: 25px;
   left: 15px;
   right: 15px;
+  z-index: 2;
+
   display: flex;
   align-items: center;
   gap: 12px;
+
   padding: 15px 18px;
   border-radius: 13px;
+
   background: white;
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
-  z-index: 2;
+
+  animation: carte-apparition 0.8s 0.3s ease both;
 }
 
 .hero__carte-icone {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+
   display: flex;
   align-items: center;
   justify-content: center;
 
-  width: 43px;
-  height: 43px;
   border-radius: 10px;
-
   background: #e7e8ff;
   color: #4648d4;
 }
 
-.hero__carte-audio div:nth-child(2) {
+.hero__carte-informations {
+  min-width: 0;
+  flex: 1;
+
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
 .hero__carte-audio strong {
-  font-size: 13px;
   color: #111c2d;
+  font-size: 13px;
 }
 
 .hero__carte-audio span {
-  font-size: 11px;
   color: #646477;
+  font-size: 11px;
 }
 
-.hero__carte-audio > svg {
+.hero__carte-fleche {
+  flex-shrink: 0;
   color: #4648d4;
 }
 
-/*  
-   TABLETTE
-     */
+/* ANIMATIONS */
 
-@media (max-width: 900px) {
-  .hero {
-    padding: 45px 25px;
-  }
-
-  .hero__conteneur {
-    gap: 35px;
-  }
-
-  .hero__visuel {
-    height: 400px;
-  }
-
-  .hero__titre {
-    font-size: 46px;
-  }
-
-  .hero__carte-audio {
-    left: -15px;
-  }
-}
-
-/*  
-   MOBILE
-     */
-
-@media (max-width: 650px) {
-  .hero {
-    min-height: auto;
-    padding: 45px 18px;
-  }
-
-  .hero__conteneur {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "visuel"
-      "contenu";
-    gap: 35px;
-  }
-
-  /* Centrage global du contenu */
-  .hero__contenu {
-    max-width: 100%;
-    text-align: center;
-  }
-
-  .hero__badge {
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .hero__titre {
-    font-size: 43px;
-    letter-spacing: -1.5px;
-  }
-
-  .hero__description {
-    font-size: 15px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .hero__actions {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .hero__bouton-principal,
-  .hero__bouton-secondaire {
-    width: 100%;
-  }
-
-  .hero__preuve {
-    align-items: center;
-  }
-
-  .hero__etoiles {
-    justify-content: center;
-  }
-
-  .hero__visuel {
-    height: 330px;
-  }
-
-  .hero__carte-audio {
-    left: 10px;
-    right: 10px;
-    bottom: 15px;
-    justify-content: space-between;
-  }
-}
-
-
-/* ANIMATIONS DU HERO */
-
-.hero__visuel {
-  animation: apparition-visuel 0.8s ease both;
-}
-
-.hero__contenu > * {
-  animation: apparition-contenu 0.65s ease both;
-}
-
-.hero__badge {
-  animation-delay: 0.1s;
-}
-
-.hero__titre {
-  animation-delay: 0.2s;
-}
-
-.hero__description {
-  animation-delay: 0.3s;
-}
-
-.hero__actions {
-  animation-delay: 0.4s;
-}
-
-.hero__preuve {
-  animation-delay: 0.5s;
-}
-
-@keyframes apparition-contenu {
+@keyframes hero-texte {
   from {
     opacity: 0;
     transform: translateY(20px);
@@ -377,7 +220,7 @@
   }
 }
 
-@keyframes apparition-visuel {
+@keyframes hero-image {
   from {
     opacity: 0;
     transform: scale(0.97);
@@ -389,34 +232,19 @@
   }
 }
 
-/* INTERACTIONS */
+@keyframes carte-apparition {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 
-.hero__image {
-  transition: transform 0.7s ease;
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.hero__visuel:hover .hero__image {
-  transform: scale(1.025);
-}
-
-.hero__bouton-principal,
-.hero__bouton-secondaire {
-  transition: transform 0.25s ease,
-    background-color 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-.hero__bouton-principal:hover,
-.hero__bouton-secondaire:hover {
-  transform: translateY(-3px);
-}
-
-.hero__bouton-principal:active,
-.hero__bouton-secondaire:active {
-  transform: scale(0.98);
-}
-
-/* TABLETTES */
+/* TABLETTE */
 
 @media (max-width: 900px) {
   .hero {
@@ -425,7 +253,6 @@
 
   .hero__conteneur {
     gap: 30px;
-    min-width: 0;
   }
 
   .hero__titre {
@@ -435,16 +262,10 @@
 
   .hero__visuel {
     height: 400px;
-    min-width: 0;
-  }
-
-  .hero__carte-audio {
-    left: 10px;
-    right: 10px;
   }
 }
 
-/* MOBILES */
+/* MOBILE */
 
 @media (max-width: 650px) {
   .hero {
@@ -452,21 +273,17 @@
     min-height: auto;
     padding: 0 18px 40px;
   }
-
   .hero__conteneur {
-    width: 100%;
-    grid-template-columns: minmax(0, 1fr);
+    display: grid;
+    grid-template-columns: 1fr;
     grid-template-areas:
       "visuel"
       "contenu";
-    gap: 34px;
+    gap: 32px;
   }
 
   .hero__visuel {
-    width: 100%;
-    height: clamp(240px, 78vw, 330px);
-    margin: 0;
-    border-radius: 0 0 18px 18px;
+    grid-area: visuel;
   }
 
   .hero__image {
@@ -474,26 +291,12 @@
     object-position: center;
   }
 
-  .hero__visuel::after {
-    border-radius: 0 0 18px 18px;
-  }
-
   .hero__contenu {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    text-align: center;
-  }
-
-  .hero__badge {
-    margin: 0 auto 20px;
-    padding: 9px 13px;
-    font-size: 12px;
+    grid-area: contenu;
   }
 
   .hero__titre {
-    width: 100%;
-    margin: 0 auto 18px;
+    margin-bottom: 17px;
     font-size: clamp(31px, 8.5vw, 40px);
     line-height: 1.17;
     letter-spacing: -1.3px;
@@ -507,7 +310,6 @@
     margin: 0 auto 24px;
     font-size: 14px;
     line-height: 1.75;
-    overflow-wrap: break-word;
   }
 
   .hero__actions {
@@ -515,27 +317,16 @@
     flex-direction: column;
     align-items: stretch;
     gap: 11px;
-    margin-bottom: 23px;
+    margin-bottom: 0;
   }
 
   .hero__bouton-principal,
   .hero__bouton-secondaire {
     width: 100%;
+    min-width: 0;
     min-height: 45px;
     padding: 12px 15px;
     font-size: 13px;
-  }
-
-  .hero__preuve {
-    align-items: center;
-  }
-
-  .hero__etoiles {
-    justify-content: center;
-  }
-
-  .hero__visuel:hover .hero__image {
-    transform: none;
   }
 
   .hero__carte-audio {
@@ -544,19 +335,11 @@
     bottom: 12px;
     gap: 10px;
     padding: 12px;
-    border-radius: 11px;
   }
 
   .hero__carte-icone {
     width: 38px;
     height: 38px;
-    flex-shrink: 0;
-  }
-
-  .hero__carte-audio div:nth-child(2) {
-    flex: 1;
-    min-width: 0;
-    text-align: left;
   }
 
   .hero__carte-audio strong {
@@ -566,9 +349,13 @@
   .hero__carte-audio span {
     font-size: 10px;
   }
+
+  .hero__visuel:hover .hero__image {
+    transform: none;
+  }
 }
 
-/* TRÈS PETITS MOBILES */
+/* PETITS MOBILES */
 
 @media (max-width: 360px) {
   .hero {
@@ -585,16 +372,18 @@
   }
 }
 
+/* ACCESSIBILITÉ */
 
 @media (prefers-reduced-motion: reduce) {
-  .entete,
+  .hero__contenu,
   .hero__visuel,
-  .hero__contenu > *,
+  .hero__carte-audio {
+    animation: none;
+  }
+
+  .hero__image,
   .hero__bouton-principal,
-  .hero__bouton-secondaire,
-  .hero__image {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
+  .hero__bouton-secondaire {
+    transition: none;
   }
 }
