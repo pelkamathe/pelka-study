@@ -1,4 +1,5 @@
 import Header from '../components/Header/Header'
+import Footer from '../components/Footer/Footer'
 import { BookOpen, Code2 } from 'lucide-react'
 import './APropos.css'
 
@@ -35,6 +36,8 @@ function APropos() {
 
 
       </main>
+
+      <Footer></Footer>
     </div>
   )
 }

@@ -1,10 +1,9 @@
 import { useRef, useState } from 'react'
 import { Play, Pause } from 'lucide-react'
 import './LecteurAudio.css'
-import sonTest from '../../../public/audio/droit.mp3'
 
 function LecteurAudio({
-  audioUrl = sonTest,
+  audioUrl = '../../../public/audio/droit.mp3',
   titreDocument = 'Motivation.pdf',
 }) {
   const audioRef = useRef(null)

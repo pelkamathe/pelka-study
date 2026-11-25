@@ -17,7 +17,7 @@
 
 .sous-titre-importation {
   display: inline-block;
-  color: #5269e8;
+  color: #4648D5;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -33,7 +33,7 @@
 }
 
 .entete-importation h2 span {
-  color: #5269e8;
+  color: #4648D5;
 }
 
 .entete-importation p {
@@ -68,7 +68,7 @@
 }
 
 .zone-depot:hover {
-  border-color: #5269e8;
+  border-color: #4648D5;
   background: #f4f6ff;
 }
 
@@ -80,7 +80,7 @@
   justify-content: center;
   border-radius: 18px;
   background: #e9edff;
-  color: #5269e8;
+  color: #4648D5;
   margin-bottom: 20px;
 }
 
@@ -110,7 +110,7 @@
   background: #f5f7ff;
   border: 1px solid #e3e8ff;
   border-radius: 12px;
-  color: #5269e8;
+  color: #4648D5;
 }
 
 .informations-fichier {
@@ -154,7 +154,7 @@
 }
 
 .option-musique svg {
-  color: #5269e8;
+  color: #4648D5;
   flex-shrink: 0;
 }
 
@@ -163,7 +163,7 @@
   padding: 16px;
   border: none;
   border-radius: 12px;
-  background: #5269e8;
+  background: #4648D5;
   color: #ffffff;
   font-size: 15px;
   font-weight: 600;
@@ -250,7 +250,7 @@
   gap: 10px;
   padding: 13px;
   border-radius: 10px;
-  background: #5269e8;
+  background: #4648D5;
   color: white;
   text-decoration: none;
   font-weight: 600;

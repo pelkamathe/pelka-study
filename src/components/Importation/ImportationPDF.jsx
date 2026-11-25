@@ -1,4 +1,6 @@
+
 import { useState, useEffect } from 'react'
+
 import {
   FileText,
   UploadCloud,
@@ -7,7 +9,10 @@ import {
   Download,
   LoaderCircle,
 } from 'lucide-react'
+
 import { VOIX_PAR_DEFAUT } from '../../data/voix'
+import { useNotifications } from '../../context/NotificationContext'
+
 import './ImportationPDF.css'
 import Header from '../Header/Header'
 
@@ -16,9 +21,13 @@ function ImportationPDF() {
   const [chargement, setChargement] = useState(false)
   const [audioUrl, setAudioUrl] = useState(null)
   const [erreur, setErreur] = useState('')
-  const voixChoisie = localStorage.getItem('voixChoisie') || VOIX_PAR_DEFAUT
 
-  // Libérer l'ancienne URL audio
+  const { ajouterNotification } = useNotifications()
+
+  const voixChoisie =
+    localStorage.getItem('voixChoisie') || VOIX_PAR_DEFAUT
+
+  // Libérer les anciennes URL audio
   useEffect(() => {
     return () => {
       if (audioUrl) {
@@ -59,6 +68,7 @@ function ImportationPDF() {
     setErreur('')
 
     const input = document.getElementById('fichier-pdf')
+
     if (input) input.value = ''
   }
 
@@ -68,12 +78,22 @@ function ImportationPDF() {
       return
     }
 
+    const nomFichier = fichier.name
+
     setChargement(true)
     setErreur('')
     setAudioUrl(null)
 
+    // Notification de démarrage
+    ajouterNotification({
+      titre: 'Conversion en cours',
+      message: `Le document « ${nomFichier} » est en cours de conversion.`,
+      type: 'info',
+    })
+
     try {
       const formulaire = new FormData()
+
       formulaire.append('fichier', fichier)
       formulaire.append('voix', voixChoisie)
 
@@ -86,17 +106,47 @@ function ImportationPDF() {
       )
 
       if (!reponse.ok) {
-        const resultat = await reponse.json()
-        throw new Error(resultat.message || 'La conversion a échoué.')
+        let message = 'La conversion a échoué.'
+
+        try {
+          const resultat = await reponse.json()
+          message = resultat.message || message
+        } catch {
+          // La réponse du serveur n'est pas au format JSON.
+        }
+
+        throw new Error(message)
       }
 
       const audio = await reponse.blob()
+
+      if (!audio.size) {
+        throw new Error('Le fichier audio généré est vide.')
+      }
+
       const nouvelleUrl = URL.createObjectURL(audio)
 
       setAudioUrl(nouvelleUrl)
+
+      // Notification de réussite
+      ajouterNotification({
+        titre: 'Conversion réussie !',
+        message: `Votre document « ${nomFichier} » a été converti en audio avec succès. Votre fichier est prêt à être téléchargé.`,
+        type: 'success',
+      })
+
     } catch (error) {
       console.error('Erreur de conversion :', error)
+
       setErreur(error.message || 'Impossible de contacter le serveur.')
+
+      // Notification d'échec
+      ajouterNotification({
+        titre: 'Échec de conversion',
+        message: `La conversion du document « ${nomFichier} » a échoué. ${error.message || 'Veuillez réessayer.'}`,
+        type: 'error',
+      })
+
     } finally {
       setChargement(false)
     }
@@ -105,8 +155,10 @@ function ImportationPDF() {
   return (
     <>
       <Header />
+
       <section className='section-importation'>
         <div className='conteneur-importation'>
+
           <div className='entete-importation'>
             <h2>
               Transformez vos cours en <span>expérience audio.</span>
@@ -119,6 +171,7 @@ function ImportationPDF() {
           </div>
 
           <div className='carte-importation'>
+
             <label htmlFor='fichier-pdf' className='zone-depot'>
               <input
                 type='file'
@@ -146,13 +199,16 @@ function ImportationPDF() {
 
                 <div className='informations-fichier'>
                   <strong>{fichier.name}</strong>
-                  <span>{(fichier.size / (1024 * 1024)).toFixed(2)} Mo</span>
+                  <span>
+                    {(fichier.size / (1024 * 1024)).toFixed(2)} Mo
+                  </span>
                 </div>
 
                 <button
                   type='button'
                   onClick={supprimerFichier}
                   aria-label='Supprimer le fichier'
+                  disabled={chargement}
                 >
                   <X size={20} />
                 </button>
@@ -161,10 +217,14 @@ function ImportationPDF() {
 
             <div className='option-musique'>
               <Music2 size={20} />
-              <span>Votre cours sera accompagné d'une musique douce.</span>
+              <span>
+                Votre cours sera accompagné d'une musique douce.
+              </span>
             </div>
 
-            {erreur && <p className='message-erreur'>{erreur}</p>}
+            {erreur && (
+              <p className='message-erreur'>{erreur}</p>
+            )}
 
             <button
               className='bouton-conversion'
@@ -200,6 +260,7 @@ function ImportationPDF() {
                 </a>
               </div>
             )}
+
           </div>
         </div>
       </section>

@@ -7,7 +7,7 @@ import {
   Headphones,
   Volume2,
 } from 'lucide-react'
-
+import Footer from '../components/Footer/Footer'
 import Header from '../components/Header/Header'
 import './Bibliotheque.css'
 
@@ -504,6 +504,8 @@ function Bibliotheque() {
             </section>
           )}
         </div>
+
+        <Footer />
       </main>
     </>
   )
