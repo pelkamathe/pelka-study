@@ -3,4 +3,3 @@ fastapi
 uvicorn[standard]
 edge-tts
 pydub
-audioop-lts
