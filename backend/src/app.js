@@ -1,3 +1,4 @@
+
 import express from 'express'
 import cors from 'cors'
 
@@ -6,9 +7,14 @@ import documentRoutes from './routes/document.routes.js'
 
 const app = express()
 
+const originesAutorisees = [
+  process.env.FRONTEND_URL || 'http://localhost:5173',
+]
+
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+    origin: originesAutorisees,
+    credentials: true,
   })
 )
 
@@ -27,3 +33,4 @@ app.use('/api/audio', audioRoutes)
 app.use('/api/documents', documentRoutes)
 
 export default app
+
