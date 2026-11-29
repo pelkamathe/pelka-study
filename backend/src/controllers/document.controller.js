@@ -2,6 +2,8 @@
 import { extraireTextePDF } from '../services/pdf.service.js'
 import { genererAudioPython } from '../services/audio.service.js'
 
+const LIMITE_CARACTERES = 50000
+
 export const analyserPDF = async (req, res) => {
   try {
     if (!req.file) {
@@ -54,7 +56,6 @@ export const convertirPDF = async (req, res) => {
     const resultat = await extraireTextePDF(req.file.buffer)
     const texte = resultat.texte.trim()
 
-    // 2. Vérification du contenu
     if (!texte) {
       return res.status(400).json({
         success: false,
@@ -62,22 +63,22 @@ export const convertirPDF = async (req, res) => {
       })
     }
 
-    // 3. Vérification de la longueur
-    if (texte.length > 5000) {
+    // 2. Vérification de la limite globale
+    if (texte.length > LIMITE_CARACTERES) {
       return res.status(413).json({
         success: false,
-        message: 'Ce document dépasse actuellement la limite de 5000 caractères.',
+        message: `Ce document dépasse la limite de ${LIMITE_CARACTERES} caractères.`
       })
     }
 
-    // 4. Génération audio avec Python
+    // 3. Génération audio avec Python
     const audio = await genererAudioPython({
       texte,
       voix: req.body.voix || 'fr-FR-DeniseNeural',
       vitesse: req.body.vitesse || '+0%',
     })
 
-    // 5. Retourner le fichier MP3
+    // 4. Retourner le fichier MP3
     res.setHeader('Content-Type', 'audio/mpeg')
     res.setHeader(
       'Content-Disposition',
