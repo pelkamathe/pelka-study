@@ -1,6 +1,7 @@
 
 import os
 import uuid
+import math
 
 import edge_tts
 
@@ -26,6 +27,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Limites
+LIMITE_TEXTE = 50000
+TAILLE_SEGMENT = 4500
+
 # Chemins des fichiers
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -42,9 +47,40 @@ os.makedirs(DOSSIER_MUSIQUES, exist_ok=True)
 
 
 class RequeteAudio(BaseModel):
-    texte: str = Field(min_length=1, max_length=5000)
+    texte: str = Field(
+        min_length=1,
+        max_length=LIMITE_TEXTE
+    )
     voix: str = "fr-FR-DeniseNeural"
     vitesse: str = "+0%"
+
+
+def decouper_texte(texte, limite=TAILLE_SEGMENT):
+    """
+    Découpe le texte en segments sans couper les mots.
+    Privilégie les espaces comme points de séparation.
+    """
+    segments = []
+    texte = texte.strip()
+
+    while texte:
+        if len(texte) <= limite:
+            segments.append(texte)
+            break
+
+        position = texte.rfind(" ", 0, limite)
+
+        if position <= 0:
+            position = limite
+
+        segment = texte[:position].strip()
+
+        if segment:
+            segments.append(segment)
+
+        texte = texte[position:].strip()
+
+    return segments
 
 
 @app.get("/health")
@@ -87,41 +123,71 @@ async def generer_audio(requete: RequeteAudio):
 
     identifiant = str(uuid.uuid4())
 
-    chemin_voix = os.path.join(
-        DOSSIER_AUDIOS,
-        f"voix_{identifiant}.mp3"
-    )
-
     chemin_final = os.path.join(
         DOSSIER_AUDIOS,
         f"{identifiant}.mp3"
     )
 
+    fichiers_temporaires = []
+
     try:
-        # 1. Générer la narration
-        communicate = edge_tts.Communicate(
-            text=requete.texte,
-            voice=requete.voix,
-            rate=requete.vitesse
-        )
-
-        await communicate.save(chemin_voix)
-
-        # 2. Vérifier la présence de la musique
+        # 1. Vérifier le fichier de musique
         if not os.path.isfile(FICHIER_MUSIQUE):
             raise FileNotFoundError(
                 "Le fichier musiques/fond.mp3 est introuvable."
             )
-        
-        audio_voix = AudioSegment.from_mp3(chemin_voix)
+
+        # 2. Découper le texte
+        segments = decouper_texte(requete.texte)
+
+        if not segments:
+            raise ValueError("Le texte à convertir est vide.")
+
+        # 3. Générer chaque segment
+        audio_complet = AudioSegment.empty()
+
+        for index, segment in enumerate(segments):
+
+            chemin_segment = os.path.join(
+                DOSSIER_AUDIOS,
+                f"{identifiant}_segment_{index}.mp3"
+            )
+
+            fichiers_temporaires.append(chemin_segment)
+
+            communicate = edge_tts.Communicate(
+                text=segment,
+                voice=requete.voix,
+                rate=requete.vitesse
+            )
+
+            await communicate.save(chemin_segment)
+
+            audio_segment = AudioSegment.from_mp3(
+                chemin_segment
+            )
+
+            audio_complet += audio_segment
+
+        # 4. Charger la musique de fond
         musique = AudioSegment.from_mp3(FICHIER_MUSIQUE)
 
+        if len(musique) == 0:
+            raise ValueError("Le fichier de musique est vide.")
+
+        # 5. Répéter la musique jusqu'à la fin de la narration
         musique = musique - 18
 
-        repetitions = (len(audio_voix) // len(musique)) + 1
-        musique = (musique * repetitions)[:len(audio_voix)]
-        audio_final = audio_voix.overlay(musique)
+        repetitions = math.ceil(
+            len(audio_complet) / len(musique)
+        )
 
+        musique = (musique * repetitions)[:len(audio_complet)]
+
+        # 6. Mélanger narration et musique
+        audio_final = audio_complet.overlay(musique)
+
+        # 7. Exporter un seul MP3
         audio_final.export(
             chemin_final,
             format="mp3",
@@ -146,5 +212,7 @@ async def generer_audio(requete: RequeteAudio):
         )
 
     finally:
-        if os.path.exists(chemin_voix):
-            os.remove(chemin_voix)
+        # Supprimer les fichiers des segments après assemblage
+        for fichier in fichiers_temporaires:
+            if os.path.exists(fichier):
+                os.remove(fichier)
