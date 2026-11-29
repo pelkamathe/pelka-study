@@ -16,6 +16,9 @@ import { useNotifications } from '../../context/NotificationContext'
 import './ImportationPDF.css'
 import Header from '../Header/Header'
 
+// Adresse du backend Express
+const API_URL = import.meta.env.VITE_API_URL
+
 function ImportationPDF() {
   const [fichier, setFichier] = useState(null)
   const [chargement, setChargement] = useState(false)
@@ -27,7 +30,6 @@ function ImportationPDF() {
   const voixChoisie =
     localStorage.getItem('voixChoisie') || VOIX_PAR_DEFAUT
 
-  // Libérer les anciennes URL audio
   useEffect(() => {
     return () => {
       if (audioUrl) {
@@ -78,13 +80,17 @@ function ImportationPDF() {
       return
     }
 
+    if (!API_URL) {
+      setErreur("L'adresse du serveur n'est pas configurée.")
+      return
+    }
+
     const nomFichier = fichier.name
 
     setChargement(true)
     setErreur('')
     setAudioUrl(null)
 
-    // Notification de démarrage
     ajouterNotification({
       titre: 'Conversion en cours',
       message: `Le document « ${nomFichier} » est en cours de conversion.`,
@@ -97,22 +103,21 @@ function ImportationPDF() {
       formulaire.append('fichier', fichier)
       formulaire.append('voix', voixChoisie)
 
-      const reponse = await fetch(
-        'http://localhost:5000/api/documents/convertir',
-        {
-          method: 'POST',
-          body: formulaire,
-        }
-      )
+      const adresseAPI = `${API_URL.replace(/\/$/, '')}/api/documents/convertir`
+
+      const reponse = await fetch(adresseAPI, {
+        method: 'POST',
+        body: formulaire,
+      })
 
       if (!reponse.ok) {
         let message = 'La conversion a échoué.'
 
         try {
           const resultat = await reponse.json()
-          message = resultat.message || message
+          message = resultat.message || resultat.detail || message
         } catch {
-          // La réponse du serveur n'est pas au format JSON.
+          // Réponse non JSON
         }
 
         throw new Error(message)
@@ -128,7 +133,6 @@ function ImportationPDF() {
 
       setAudioUrl(nouvelleUrl)
 
-      // Notification de réussite
       ajouterNotification({
         titre: 'Conversion réussie !',
         message: `Votre document « ${nomFichier} » a été converti en audio avec succès. Votre fichier est prêt à être téléchargé.`,
@@ -138,9 +142,10 @@ function ImportationPDF() {
     } catch (error) {
       console.error('Erreur de conversion :', error)
 
-      setErreur(error.message || 'Impossible de contacter le serveur.')
+      setErreur(
+        error.message || 'Impossible de contacter le serveur.'
+      )
 
-      // Notification d'échec
       ajouterNotification({
         titre: 'Échec de conversion',
         message: `La conversion du document « ${nomFichier} » a échoué. ${error.message || 'Veuillez réessayer.'}`,
