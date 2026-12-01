@@ -3,7 +3,7 @@ import { Play, Pause } from 'lucide-react'
 import './LecteurAudio.css'
 
 function LecteurAudio({
-  audioUrl = '../../../public/audio/droit.mp3',
+  audioUrl = '/audio/droit.mp3',
   titreDocument = 'Motivation.pdf',
 }) {
   const audioRef = useRef(null)
