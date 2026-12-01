@@ -58,9 +58,11 @@ function Footer() {
             © {new Date().getFullYear()} Pel Study. Tous droits réservés.
           </p>
 
-          <span>
-            Développé par <strong>Pelka Mathe</strong>
-          </span>
+         <span>
+              <Link to='https://facebook.com/pelkamathe1' target='_blank'>
+                <strong>Pelka Mathe</strong>
+              </Link>
+            </span>
         </div>
 
       </div>
