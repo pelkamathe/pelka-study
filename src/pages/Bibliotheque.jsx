@@ -11,7 +11,7 @@ import Footer from '../components/Footer/Footer'
 import Header from '../components/Header/Header'
 import './Bibliotheque.css'
 
-const TTS_API_URL = import.meta.env.VITE_TTS_API_URL || 'http://localhost:8000'
+const TTS_API_URL = import.meta.env.VITE_TTS_API_URL || 'http://pelka-study-python.onrender.com'
 
 const VOIX_PAR_DEFAUT = 'fr-FR-DeniseNeural'
 
