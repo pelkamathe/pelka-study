@@ -4,7 +4,7 @@ import uuid
 import math
 
 import edge_tts
-
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -19,10 +19,15 @@ app = FastAPI(
     version="1.0.0"
 )
 
+origines_autorisees = [
+    "https://pelka-study.onrender.com",
+    "http://localhost:5173"
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
-    allow_credentials=True,
+    allow_origins=origines_autorisees,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
